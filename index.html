@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心动飞行棋 · 情趣挑战版</title>
+  <style>
+    :root {
+      --bg-a: #fff7fb;
+      --bg-b: #fff1f7;
+      --bg-c: #f8f5ff;
+      --text: #3b3140;
+      --muted: #7e7183;
+
+      --sweet-a: #ffd8e7;
+      --sweet-b: #ffb8d2;
+
+      --love-a: #ffd3c2;
+      --love-b: #ffaf98;
+
+      --thrill-a: #ded2ff;
+      --thrill-b: #bc9eff;
+
+      --start-a: #a9d4ff;
+      --start-b: #7fb7ff;
+
+      --end-a: #ffe694;
+      --end-b: #ffc95e;
+
+      --panel: rgba(255,255,255,.74);
+      --shadow: 0 20px 50px rgba(255, 96, 153, .14);
+      --shadow-soft: 0 10px 24px rgba(0,0,0,.06);
+      --pink: #ff5e97;
+      --blue: #5d96ff;
+      --gold: #ffbf43;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255,255,255,.92), transparent 28%),
+        radial-gradient(circle at 88% 18%, rgba(255,255,255,.66), transparent 22%),
+        radial-gradient(circle at 80% 85%, rgba(255,255,255,.50), transparent 24%),
+        linear-gradient(135deg, var(--bg-a), var(--bg-b) 52%, var(--bg-c));
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1340px, 95vw);
+      margin: 22px auto 28px;
+    }
+
+    .topbar {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .topbar p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(560px, 1fr) 380px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .glass {
+      position: relative;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.76);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .board-panel {
+      padding: 18px;
+    }
+
+    .board-panel::before,
+    .board-panel::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(36px);
+      opacity: .42;
+      pointer-events: none;
+    }
+
+    .board-panel::before {
+      width: 170px;
+      height: 170px;
+      top: -36px;
+      left: -28px;
+      background: rgba(255, 184, 215, .55);
+    }
+
+    .board-panel::after {
+      width: 180px;
+      height: 180px;
+      right: -48px;
+      bottom: -50px;
+      background: rgba(190, 170, 255, .42);
+    }
+
+    .legend {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #5f4e59;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(255,255,255,.88);
+      box-shadow: 0 8px 16px rgba(0,0,0,.04);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,.55);
+    }
+    .dot.start { background: linear-gradient(145deg, var(--start-a), var(--start-b)); }
+    .dot.sweet { background: linear-gradient(145deg, var(--sweet-a), var(--sweet-b)); }
+    .dot.love { background: linear-gradient(145deg, var(--love-a), var(--love-b)); }
+    .dot.thrill { background: linear-gradient(145deg, var(--thrill-a), var(--thrill-b)); }
+    .dot.end { background: linear-gradient(145deg, var(--end-a), var(--end-b)); }
+
+    .board-wrap {
+      position: relative;
+      z-index: 1;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.66), rgba(255,255,255,.42)),
+        radial-gradient(circle at center, rgba(255,255,255,.5), transparent 55%);
+      border: 1px solid rgba(255,255,255,.88);
+      border-radius: 28px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9), var(--shadow-soft);
+      padding: 14px;
+    }
+
+    .board-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-height: 640px;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), rgba(255,255,255,.18) 56%, transparent 72%),
+        linear-gradient(145deg, rgba(255,255,255,.54), rgba(255,255,255,.16));
+      border: 1px solid rgba(255,255,255,.9);
+    }
+
+    .board-stage::before {
+      content: "";
+      position: absolute;
+      inset: 4.8%;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,.58);
+      opacity: .5;
+      pointer-events: none;
+    }
+
+    .board-stage::after {
+      content: "";
+      position: absolute;
+      inset: 15.5%;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,.44);
+      opacity: .42;
+      pointer-events: none;
+    }
+
+    .route-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .route-base {
+      fill: none;
+      stroke: rgba(255,255,255,.94);
+      stroke-width: 3.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .route-seg-sweet,
+    .route-seg-love,
+    .route-seg-thrill,
+    .route-seg-end {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: .88;
+    }
+    .route-seg-sweet { stroke: #f9a2c1; stroke-width: 2.3; }
+    .route-seg-love { stroke: #ff9a7c; stroke-width: 2.3; }
+    .route-seg-thrill { stroke: #b08eff; stroke-width: 2.3; }
+    .route-seg-end { stroke: #ffbf43; stroke-width: 2.4; }
+
+    .center-glow {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 24%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(255,236,173,.95), rgba(255,203,94,.28) 48%, transparent 72%);
+      filter: blur(8px);
+      opacity: .72;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .node {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      transform: translate(-50%, -50%);
+      width: clamp(48px, 5.6vw, 60px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.92);
+      box-shadow: inset 0 2px 4px rgba(255,255,255,.52), 0 10px 18px rgba(0,0,0,.08);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .node.active {
+      outline: 3px solid rgba(255,255,255,.75);
+      box-shadow: inset 0 2px 4px rgba(255,255,255,.52), 0 0 0 4px rgba(255,94,151,.22), 0 14px 28px rgba(255,94,151,.22);
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    .node::before {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,.32), transparent 60%);
+      pointer-events: none;
+    }
+
+    .node.start { background: linear-gradient(145deg, var(--start-a), var(--start-b)); color: white; }
+    .node.sweet { background: linear-gradient(145deg, var(--sweet-a), var(--sweet-b)); color: #6d4657; }
+    .node.love { background: linear-gradient(145deg, var(--love-a), var(--love-b)); color: #6d463f; }
+    .node.thrill { background: linear-gradient(145deg, var(--thrill-a), var(--thrill-b)); color: white; }
+    .node.end {
+      width: clamp(78px, 9vw, 96px);
+      background: linear-gradient(145deg, var(--end-a), var(--end-b));
+      color: #6f4f00;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,.55), 0 14px 28px rgba(255,191,67,.24);
+    }
+
+    .node-number {
+      position: absolute;
+      top: 10%;
+      right: 16%;
+      font-size: clamp(10px, 1.2vw, 12px);
+      font-weight: 800;
+      opacity: .9;
+      letter-spacing: .2px;
+    }
+
+    .node.end .node-number {
+      top: 12%;
+      right: 17%;
+      font-size: clamp(11px, 1.3vw, 13px);
+    }
+
+    .node-label {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(12px, 1.2vw, 13px);
+      font-weight: 800;
+      letter-spacing: .2px;
+      text-align: center;
+      line-height: 1.1;
+      padding-top: 7px;
+    }
+
+    .node.end .node-label {
+      font-size: clamp(14px, 1.5vw, 16px);
+      padding-top: 3px;
+    }
+
+    .tokens {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 82%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .token {
+      width: clamp(24px, 2.9vw, 30px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      border: 2px solid rgba(255,255,255,.92);
+      box-shadow: 0 5px 12px rgba(0,0,0,.12);
+      overflow: hidden;
+      backdrop-filter: blur(3px);
+    }
+
+    .token svg, .avatar svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .center-text {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .72;
+    }
+
+    .center-heart {
+      font-size: clamp(30px, 4vw, 46px);
+      margin-bottom: 8px;
+      color: var(--pink);
+    }
+
+    .center-title {
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 800;
+      letter-spacing: .4px;
+      color: #7a6071;
+      margin-bottom: 3px;
+    }
+
+    .center-sub {
+      font-size: 13px;
+      color: #958898;
+    }
+
+    .side-panel {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(255,255,255,.64));
+      border: 1px solid rgba(255,255,255,.86);
+      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.92);
+      padding: 16px;
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: var(--pink);
+    }
+
+    .turn {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .dice-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dice {
+      width: 84px;
+      aspect-ratio: 1;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(255,233,242,.92));
+      border: 1px solid rgba(255,255,255,.92);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 10px 20px rgba(255,94,151,.12);
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--pink);
+      flex: 0 0 auto;
+    }
+
+    .log {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+      min-height: 74px;
+    }
+
+    .btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(145deg, #ff80af, #ff5e97);
+      box-shadow: 0 10px 18px rgba(255,94,151,.18);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(255,94,151,.22);
+    }
+
+    button.secondary {
+      background: linear-gradient(145deg, #95baff, #669bff);
+      box-shadow: 0 10px 18px rgba(93,150,255,.18);
+    }
+
+    button:disabled {
+      opacity: .58;
+      transform: none;
+      cursor: not-allowed;
+    }
+
+    .players-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.88);
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 46px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.95);
+      box-shadow: 0 8px 16px rgba(0,0,0,.10);
+      background: rgba(255,255,255,.12);
+    }
+
+    .player-name {
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .player-pos {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .rules {
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--muted);
+    }
+
+    .rules strong {
+      color: #594f5c;
+    }
+
+    .rule-highlight {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(255,201,94,.24);
+      color: #7a5b06;
+      font-weight: 800;
+    }
+
+    .challenge-meta {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .challenge-step {
+      height: 50px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #5f4e59;
+      background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(255,240,247,.84));
+      border: 1px solid rgba(255,255,255,.92);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+    }
+
+    .challenge-zone {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .challenge-zone strong {
+      color: #5d5160;
+    }
+
+    .challenge-content {
+      min-height: 138px;
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.88);
+      color: #5f4e59;
+      line-height: 1.75;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+    }
+
+    .footnote {
+      font-size: 12px;
+      color: #988b98;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 740px) {
+      .board-stage { min-height: 560px; }
+      .dice-row { align-items: flex-start; }
+      .dice { width: 72px; }
+      .challenge-meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <h1>心动飞行棋 · 情趣挑战版</h1>
+      <p>纯身体挑逗 · 感官剥夺 · 多种互动类型 · 越靠近终点越刺激 ❤️</p>
+    </div>
+
+    <div class="layout">
+      <section class="board-panel glass">
+        <div class="legend">
+          <div class="tag"><span class="dot start"></span>起点</div>
+          <div class="tag"><span class="dot sweet"></span>甜蜜区 1–15</div>
+          <div class="tag"><span class="dot love"></span>热恋区 16–30</div>
+          <div class="tag"><span class="dot thrill"></span>刺激区 31–45</div>
+          <div class="tag"><span class="dot end"></span>终点</div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board-stage" id="boardStage">
+            <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path id="routeBase" class="route-base"></path>
+              <path id="routeSweet" class="route-seg-sweet"></path>
+              <path id="routeLove" class="route-seg-love"></path>
+              <path id="routeThrill" class="route-seg-thrill"></path>
+              <path id="routeEnd" class="route-seg-end"></path>
+            </svg>
+
+            <div class="center-glow"></div>
+
+            <div class="center-text">
+              <div class="center-heart">❤</div>
+              <div class="center-title">LOVE FLIGHT</div>
+              <div class="center-sub">刚好抵达终点才算获胜</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel glass">
+        <div class="card">
+          <h3>游戏状态</h3>
+          <div class="turn" id="turnText">当前回合：玩家 A</div>
+          <div class="dice-row">
+            <div class="dice" id="dice">?</div>
+            <div class="log" id="logText">点击“掷骰子”开始游戏。初始时两枚棋子都在起点。</div>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button id="rollBtn" onclick="rollDice()">掷骰子</button>
+          <button class="secondary" onclick="resetGame()">重新开始</button>
+        </div>
+
+        <div class="card">
+          <h3>棋子位置</h3>
+          <div class="players-list">
+            <div class="player-item">
+              <div class="player-left">
+                <div class="avatar" id="avatarA"></div>
+                <div>
+                  <div class="player-name">玩家 A ❤️</div>
+                  <div class="player-pos" id="posA">位置：起点</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="player-item">
+              <div class="player-left">
+                <div class="avatar" id="avatarB"></div>
+                <div>
+                  <div class="player-name">玩家 B 💙</div>
+                  <div class="player-pos" id="posB">位置：起点</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card rules">
+          <h3>规则</h3>
+          <strong>1.</strong> 两位玩家轮流掷骰子，沿路线前进。<br>
+          <strong>2.</strong> 若落到和对方同一格，对方会被撞回起点。<br>
+          <strong>3.</strong> <span class="rule-highlight">只有刚好到达第 45 格终点才算胜利；如果点数超过终点，本回合停留原地。</span><br>
+          <strong>4.</strong> 落到特殊格会触发对应情趣挑战（纯身体挑逗 + 感官剥夺）。
+        </div>
+
+        <div class="card">
+          <h3>当前格挑战</h3>
+          <div class="challenge-meta">
+            <div class="challenge-step" id="challengeStep">第1格</div>
+            <div class="challenge-zone" id="challengeZone"><strong>当前区域：</strong>甜蜜区</div>
+          </div>
+          <div class="challenge-content" id="challengeContent">点击掷骰子前进，触发挑战</div>
+        </div>
+
+        <div class="footnote">所有挑战均为双方自愿 · 随时可调整强度或暂停 · 享受过程最重要 ❤️</div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL = 45;
+    const positionsData = [{"x": 21.912, "y": 73.569}, {"x": 16.463, "y": 63.836}, {"x": 14.236, "y": 53.027}, {"x": 15.371, "y": 42.168}, {"x": 19.689, "y": 32.269}, {"x": 26.72, "y": 24.229}, {"x": 35.753, "y": 18.754}, {"x": 45.903, "y": 16.295}, {"x": 56.204, "y": 17.012}, {"x": 65.695, "y": 20.769}, {"x": 73.514, "y": 27.145}, {"x": 78.972, "y": 35.489}, {"x": 81.619, "y": 44.979}, {"x": 81.276, "y": 54.707}, {"x": 78.045, "y": 63.763}, {"x": 72.298, "y": 71.324}, {"x": 64.629, "y": 76.723}, {"x": 55.799, "y": 79.513}, {"x": 46.657, "y": 79.501}, {"x": 38.06, "y": 76.759}, {"x": 30.792, "y": 71.613}, {"x": 25.494, "y": 64.603}, {"x": 22.605, "y": 56.43}, {"x": 22.329, "y": 47.884}, {"x": 24.62, "y": 39.77}, {"x": 29.195, "y": 32.828}, {"x": 35.564, "y": 27.671}, {"x": 43.085, "y": 24.727}, {"x": 51.027, "y": 24.206}, {"x": 58.638, "y": 26.086}, {"x": 65.222, "y": 30.12}, {"x": 70.199, "y": 35.869}, {"x": 73.154, "y": 42.746}, {"x": 73.876, "y": 50.078}, {"x": 72.368, "y": 57.168}, {"x": 68.842, "y": 63.365}, {"x": 63.691, "y": 68.123}, {"x": 57.448, "y": 71.047}, {"x": 50.73, "y": 71.926}, {"x": 44.178, "y": 70.749}, {"x": 38.395, "y": 67.697}, {"x": 33.892, "y": 63.12}, {"x": 31.042, "y": 57.499}, {"x": 30.049, "y": 51.395}, {"x": 50, "y": 50}];
+
+    // ==================== 45个完整挑战（已加入感官剥夺） ====================
+    const challengeTexts = [
+      "", // 索引0不用
+      // 甜蜜区 1-15
+      "给对方一个30秒温柔法式深吻，结束后互相夸对方最吸引自己的地方",
+      "大声说出3句最甜蜜或最撩人的情话，让对方脸红为止",
+      "互相拥抱30秒，在耳边轻声描述喜欢对方哪一点",
+      "亲吻对方脖子、耳垂、锁骨、脸颊各一次（慢慢亲，换人）",
+      "眼神对视30秒不许笑或移开，先动的人给对方一个吻",
+      "一方用手指轻轻划过对方手臂、大腿外侧、后背25秒，换人",
+      "镜像触摸游戏：一人先轻轻触摸对方某个部位，对方必须用相同方式、相同力度立刻镜像回来（轮流3轮，先笑的人多亲一下）",
+      "呼吸同步：面对面贴近，同步深呼吸15次，期间不许亲吻，先乱节奏的人给对方脖子轻吻10秒",
+      "情话接龙：一人说一句情话，另一人立刻接一句更撩的，接不下去的人亲对方10秒",
+      "皮肤写字游戏：一方在对方背部或手臂用手指“写”字或画心形，另一方猜是什么，猜错要被亲吻对应位置",
+      "轻触忍耐：一方闭眼不动，另一方用指尖轻轻划圈游走30秒，被挑逗的人不许发出声音或乱动，先忍不住的人多亲对方一次",
+      "互相喂吻：用嘴唇互相“喂”对方一个吻（位置由对方决定）",
+      "感官剥夺入门：一方闭眼（或用手轻遮眼睛），另一方用嘴唇在脸颊、脖子轻轻亲吻25秒，被剥夺一方只能感受，先忍不住想看或动的人多亲对方一次",
+      "温柔拥抱亲吻：一边紧紧拥抱一边在对方脸上、脖子轻轻亲吻，持续40秒",
+      "赞美接力：轮流说对方身体或性格最吸引自己的地方，说得越具体越好",
+
+      // 热恋区 16-30
+      "闭眼让对方用嘴唇轻吻你3个不同部位（脖子、耳后、胸口上方等）",
+      "用手慢慢抚摸对方大腿内侧、腰部、后颈、胸口等50秒（力度由对方决定）",
+      "深吻60秒，双手在背部、腰部、臀部游走挑逗",
+      "一方坐在另一方大腿上面对面，亲吻 + 耳语想做的事45秒",
+      "互相脱掉对方一件衣服，脱完立刻给对方一个长吻",
+      "舌尖轻舔或轻吻耳垂/脖子25秒，换人，可轻声说撩人的话",
+      "时间暂停挑逗：一方完全不动，另一方用嘴唇、手指贴近挑逗40-50秒",
+      "猜吻部位：一方心里想一个部位，另一方从脖子开始慢慢亲吻寻找，猜错继续亲",
+      "贴身不动挑战：两人紧紧贴身，不许主动磨蹭或亲吻，只允许轻微呼吸和眼神接触40秒，谁先忍不住动作谁输",
+      "声音回应游戏：一方探索对方身体（吻、摸），另一方只能用“mmm…”轻喘回应，不能说完整的话，先忍不住说完整话的人满足对方额外要求",
+      "抚摸接力：一人从脖子开始抚摸向下，另一人从手或脚开始向上抚摸，看谁的路线更撩人",
+      "感官剥夺触碰：一方闭眼（或轻遮眼睛），另一方用手指和嘴唇在身体多处缓慢游走挑逗45秒",
+      "耳语幻想：在对方耳边轻声描述“你现在最想对我做什么”（越具体越好）",
+      "双手同步抚摸：两人同时用双手抚摸对方背部或腰部，尽量保持同步和节奏",
+      "亲吻接力：从额头开始轮流亲吻向下，每人亲一个位置，直到脖子或胸口上方",
+
+      // 刺激区 31-45
+      "对方坐在你腿上，进行1分钟热吻 + 全身抚摸挑逗（强度逐渐加大）",
+      "用嘴唇和舌头探索对方上半身45秒（只能用嘴，不用手）",
+      "贴身慢舞60秒：身体紧贴，双手游走、磨蹭、轻抓",
+      "脱掉一件衣服后，让对方亲吻或轻咬指定位置（可重复几次）",
+      "骑乘姿势贴身挑逗60秒：互相磨蹭 + 热吻 + 说最色气的话",
+      "镜像挑逗升级：一人做什么动作，另一方必须用更强烈的力度镜像回来，直到一方忍不住",
+      "完全不动极限挑逗：一方完全不动，另一方强烈挑逗全身敏感部位50-70秒（可轻咬、磨蹭）",
+      "边缘挑逗接力：一人挑逗到对方快忍不住，然后突然减弱，换另一人继续，重复3-5次，谁先求继续谁输",
+      "禁区挑逗：设定一个“禁区”，只能在禁区以外互相亲吻、磨蹭、抚摸60秒，谁先忍不住想突破谁给对方额外挑逗",
+      "角色扮演升级：即兴扮演“医生与病人”“老师与学生”或“陌生人激情一夜”，轻度言语 + 触碰表演45-60秒",
+      "感官剥夺高级版：一方闭眼（或轻遮眼睛），另一方用嘴唇、舌头、手指进行强烈混合挑逗60秒，被剥夺一方尽量忍住反应，先忍不住想睁眼或求饶的人输，要被对方继续挑逗30秒",
+      "组合挑逗游戏：两人同时进行——一人亲吻上方（脖子/胸），另一人抚摸下方（大腿/腰），看谁的动作更同步、更让对方心跳加速",
+      "30秒极限混合挑逗：计时30秒，一方尽全力混合吻、摸、磨蹭、言语挑逗，另一方尽量享受并回应",
+      "耳语色气描述：在对方耳边详细描述最想现在对对方做的亲密动作，越具体越刺激",
+      "接吻忍耐挑战：连续深吻至少60秒以上，用舌头撩拨纠缠，谁先忍不住停下或喘不过气，谁要被对方额外挑逗30秒"
+    ];
+
+    const boardStage = document.getElementById('boardStage');
+    const turnText = document.getElementById('turnText');
+    const logText = document.getElementById('logText');
+    const diceEl = document.getElementById('dice');
+    const posAEl = document.getElementById('posA');
+    const posBEl = document.getElementById('posB');
+    const rollBtn = document.getElementById('rollBtn');
+
+    const challengeStepEl = document.getElementById('challengeStep');
+    const challengeZoneEl = document.getElementById('challengeZone');
+    const challengeContentEl = document.getElementById('challengeContent');
+
+    const routeBase = document.getElementById('routeBase');
+    const routeSweet = document.getElementById('routeSweet');
+    const routeLove = document.getElementById('routeLove');
+    const routeThrill = document.getElementById('routeThrill');
+    const routeEnd = document.getElementById('routeEnd');
+
+    let positions = { A: 1, B: 1 };
+    let currentPlayer = 'A';
+    let lastMovedPlayer = 'A';
+    let currentChallengeStep = 1;
+    let gameOver = false;
+    let rolling = false;
+
+    function avatarSVG(type) {
+      if (type === 'A') {
+        return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9dc2"/><stop offset="100%" stop-color="#ff5e97"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#bgA)"/><ellipse cx="32" cy="44" rx="15" ry="10.5" fill="#ffdcd2"/><circle cx="32" cy="30.5" r="14.3" fill="#ffdcd2"/><path d="M18 30c0-10.5 6.8-18 14.5-18 9 0 15.6 7.8 15.6 18v2.4c-2.8-2.8-6.1-5-10.1-6.2-3.5 2.9-8.1 4.6-13.4 4.6-2.3 0-4.4-.3-6.6-.8Z" fill="#6d4a61"/><path d="M22 17.8c1.8-4.2 5.5-7.4 10.9-7.4 5.6 0 9.8 3 11.9 7.7 1.1 2.4 1.6 5 1.6 7.8-4.2-4.4-8.4-6.1-13.5-6.1-4.2 0-7.9 1.2-10.9 3.7-.3-1.9-.3-3.8 0-5.7Z" fill="#7f586f"/><circle cx="27.3" cy="31.6" r="1.75" fill="#573c4e"/><circle cx="36.7" cy="31.6" r="1.75" fill="#573c4e"/><ellipse cx="24.2" cy="35.8" rx="2.6" ry="1.4" fill="#ffb2ba" opacity=".9"/><ellipse cx="39.8" cy="35.8" rx="2.6" ry="1.4" fill="#ffb2ba" opacity=".9"/><path d="M28.6 37.5c1.4 1.2 2.4 1.7 3.4 1.7 1.1 0 2.1-.5 3.4-1.7" fill="none" stroke="#d16e84" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+      }
+      return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9ec1ff"/><stop offset="100%" stop-color="#5d96ff"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#bgB)"/><ellipse cx="32" cy="44" rx="15" ry="10.5" fill="#ffe0d2"/><circle cx="32" cy="30.5" r="14.1" fill="#ffe0d2"/><path d="M17.5 30.2c0-11 6.7-18.2 15.2-18.2 9.7 0 15.8 7.6 15.8 17.6 0 1.8-.2 3.2-.6 4.9-3.6-4.3-9.1-7.1-15.1-7.1-5.6 0-10.8 2.1-15.3 6.2Z" fill="#4c5a83"/><path d="M20.6 19.5c2-5.1 6.5-8 12.1-8 6.2 0 10.8 3.3 12.8 8.4-4.4-2.5-8.2-3.3-12.8-3.3-4.1 0-8 1-12.1 2.9Z" fill="#5a698f"/><circle cx="27" cy="31.8" r="1.75" fill="#44506c"/><circle cx="36.8" cy="31.8" r="1.75" fill="#44506c"/><ellipse cx="24.3" cy="35.6" rx="2.6" ry="1.4" fill="#ffb9b2" opacity=".86"/><ellipse cx="39.7" cy="35.6" rx="2.6" ry="1.4" fill="#ffb9b2" opacity=".86"/><path d="M29 37.7c1.2 1.1 2.1 1.5 3 1.5 1 0 1.9-.4 3.1-1.5" fill="none" stroke="#d07c72" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    }
+
+    function zoneName(step) {
+      if (step === 45) return '终点';
+      if (step >= 31) return '刺激区';
+      if (step >= 16) return '热恋区';
+      return '甜蜜区';
+    }
+
+    function zoneClass(step) {
+      if (step === 45) return 'end';
+      if (step === 1) return 'start';
+      if (step >= 31) return 'thrill';
+      if (step >= 16) return 'love';
+      return 'sweet';
+    }
+
+    function nodeLabel(step) {
+      if (step === 1) return '起点';
+      if (step === 45) return '终点';
+      return '';
+    }
+
+    function buildNodes() {
+      boardStage.querySelectorAll('.node').forEach(node => node.remove());
+
+      positionsData.forEach((p, index) => {
+        const step = index + 1;
+        const node = document.createElement('div');
+        node.className = `node ${zoneClass(step)}`;
+        node.dataset.step = step;
+        node.style.setProperty('--x', p.x + '%');
+        node.style.setProperty('--y', p.y + '%');
+
+        const num = document.createElement('div');
+        num.className = 'node-number';
+        num.textContent = step;
+
+        const label = document.createElement('div');
+        label.className = 'node-label';
+        label.textContent = nodeLabel(step);
+
+        const tokens = document.createElement('div');
+        tokens.className = 'tokens';
+
+        node.appendChild(num);
+        node.appendChild(label);
+        node.appendChild(tokens);
+        boardStage.appendChild(node);
+      });
+    }
+
+    function smoothPath(points) {
+      if (!points || points.length < 2) return '';
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 1; i < points.length - 1; i++) {
+        const xc = (points[i].x + points[i + 1].x) / 2;
+        const yc = (points[i].y + points[i + 1].y) / 2;
+        d += ` Q ${points[i].x} ${points[i].y} ${xc} ${yc}`;
+      }
+      const prev = points[points.length - 2];
+      const last = points[points.length - 1];
+      d += ` Q ${prev.x} ${prev.y} ${last.x} ${last.y}`;
+      return d;
+    }
+
+    function buildRoutes() {
+      routeBase.setAttribute('d', smoothPath(positionsData));
+      routeSweet.setAttribute('d', smoothPath(positionsData.slice(0, 15)));
+      routeLove.setAttribute('d', smoothPath(positionsData.slice(14, 30)));
+      routeThrill.setAttribute('d', smoothPath(positionsData.slice(29, 45)));
+      routeEnd.setAttribute('d', smoothPath(positionsData.slice(44, 45)));
+    }
+
+    function createToken(player) {
+      const token = document.createElement('div');
+      token.className = 'token';
+      token.innerHTML = avatarSVG(player);
+      return token;
+    }
+
+    function updateChallengePanel(step) {
+      currentChallengeStep = step;
+      challengeStepEl.textContent = `第${step}格`;
+      challengeZoneEl.innerHTML = `<strong>当前区域：</strong>${zoneName(step)}`;
+      challengeContentEl.textContent = challengeTexts[step] || '挑战内容待填写';
+
+      document.querySelectorAll('.node').forEach(node => {
+        node.classList.toggle('active', Number(node.dataset.step) === step);
+      });
+    }
+
+    function renderTokens() {
+      boardStage.querySelectorAll('.tokens').forEach(el => el.innerHTML = '');
+
+      ['A', 'B'].forEach(player => {
+        const step = positions[player];
+        const container = boardStage.querySelector(`.node[data-step="${step}"] .tokens`);
+        if (container) {
+          container.appendChild(createToken(player));
+        }
+      });
+
+      posAEl.textContent = positions.A === 1 ? '位置：起点' : (positions.A === 45 ? '位置：终点' : `位置：第 ${positions.A} 格`);
+      posBEl.textContent = positions.B === 1 ? '位置：起点' : (positions.B === 45 ? '位置：终点' : `位置：第 ${positions.B} 格`);
+      turnText.textContent = gameOver ? '游戏结束' : `当前回合：玩家 ${currentPlayer}`;
+
+      updateChallengePanel(currentChallengeStep);
+    }
+
+    function updateSidebarAvatars() {
+      document.getElementById('avatarA').innerHTML = avatarSVG('A');
+      document.getElementById('avatarB').innerHTML = avatarSVG('B');
+    }
+
+    function nextPlayer(player) {
+      return player === 'A' ? 'B' : 'A';
+    }
+
+    function applyMove(diceValue) {
+      const player = currentPlayer;
+      const other = nextPlayer(player);
+      const current = positions[player];
+      const target = current + diceValue;
+      lastMovedPlayer = player;
+
+      let message = `玩家 ${player} 掷出了 ${diceValue} 点。`;
+
+      if (target > TOTAL) {
+        currentChallengeStep = current;
+        message += ` 由于必须刚好到达终点，本回合停留在第 ${current} 格。`;
+        currentPlayer = other;
+        logText.textContent = message;
+        renderTokens();
+        return;
+      }
+
+      positions[player] = target;
+      currentChallengeStep = target;
+      message += ` 前进到第 ${target} 格（${zoneName(target)}）。`;
+
+      if (positions[player] === positions[other] && positions[player] !== 1 && positions[player] !== 45) {
+        positions[other] = 1;
+        message += ` 撞到了玩家 ${other}，玩家 ${other} 回到起点。`;
+      }
+
+      if (target === TOTAL) {
+        gameOver = true;
+        rollBtn.disabled = true;
+        message += ` 🎉 玩家 ${player} 刚好到达终点，获胜！现在可以兑现终点大奖励了～`;
+      } else {
+        currentPlayer = other;
+      }
+
+      logText.textContent = message;
+      renderTokens();
+    }
+
+    function rollDice() {
+      if (gameOver || rolling) return;
+      rolling = true;
+      rollBtn.disabled = true;
+
+      let frame = 0;
+      let finalValue = 1;
+
+      const timer = setInterval(() => {
+        finalValue = Math.floor(Math.random() * 6) + 1;
+        diceEl.textContent = finalValue;
+        frame++;
+
+        if (frame >= 12) {
+          clearInterval(timer);
+          rolling = false;
+          if (!gameOver) applyMove(finalValue);
+          if (!gameOver) rollBtn.disabled = false;
+        }
+      }, 70);
+    }
+
+    function resetGame() {
+      positions = { A: 1, B: 1 };
+      currentPlayer = 'A';
+      lastMovedPlayer = 'A';
+      currentChallengeStep = 1;
+      gameOver = false;
+      rolling = false;
+      diceEl.textContent = '?';
+      turnText.textContent = '当前回合：玩家 A';
+      logText.textContent = '点击“掷骰子”开始游戏。初始时两枚棋子都在起点。';
+      rollBtn.disabled = false;
+      renderTokens();
+    }
+
+    // 初始化
+    buildNodes();
+    buildRoutes();
+    updateSidebarAvatars();
+    renderTokens();
+    updateChallengePanel(1);
+  </script>
+</body>
+</html>
